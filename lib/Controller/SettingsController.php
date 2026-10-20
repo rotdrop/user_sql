@@ -21,11 +21,21 @@
 
 namespace OCA\UserSQL\Controller;
 
-use Doctrine\DBAL\DBALException;
 use Exception;
-use OC\DatabaseException;
+use ReflectionClass;
+use ReflectionException;
+
+use Doctrine\DBAL\DBALException;
+
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute as CoreAttributes;
+use OCP\IL10N;
+use OCP\IRequest;
 use OC\DB\Connection;
 use OC\DB\ConnectionFactory;
+use OC\DatabaseException;
+use Psr\Log\LoggerInterface;
+
 use OCA\UserSQL\Cache;
 use OCA\UserSQL\Constant\App;
 use OCA\UserSQL\Constant\DB;
@@ -35,12 +45,7 @@ use OCA\UserSQL\Crypto\Param\ChoiceParam;
 use OCA\UserSQL\Crypto\Param\IntParam;
 use OCA\UserSQL\Platform\PlatformFactory;
 use OCA\UserSQL\Properties;
-use OCP\AppFramework\Controller;
-use OCP\IL10N;
-use Psr\Log\LoggerInterface;
-use OCP\IRequest;
-use ReflectionClass;
-use ReflectionException;
+use OCA\UserSQL\Settings\Admin as AdminSettings;
 
 /**
  * The settings controller.
@@ -49,6 +54,8 @@ use ReflectionException;
  */
 class SettingsController extends Controller
 {
+    public const END_POINT = 'settings';
+
     /**
      * @var LoggerInterface The logger instance.
      */
@@ -92,9 +99,9 @@ class SettingsController extends Controller
      * Verify the database connection parameters.
      *
      * @return array The request status.
-     *
-     * @AuthorizedAdminSetting(settings=OCA\UserSQL\Settings\Admin)
      */
+    #[CoreAttributes\AuthorizedAdminSetting(AdminSettings::class)]
+    #[CoreAttributes\FrontpageRoute(verb: 'POST', url: '/' . self::END_POINT . '/db/verify')]
     public function verifyDbConnection()
     {
         $this->logger->debug(
@@ -191,9 +198,9 @@ class SettingsController extends Controller
      * Save application properties.
      *
      * @return array The request status.
-     *
-     * @AuthorizedAdminSetting(settings=OCA\UserSQL\Settings\Admin)
      */
+    #[CoreAttributes\AuthorizedAdminSetting(AdminSettings::class)]
+    #[CoreAttributes\FrontpageRoute(verb: 'POST', url: '/' . self::END_POINT . '/properties')]
     public function saveProperties()
     {
         $this->logger->debug(
@@ -333,9 +340,9 @@ class SettingsController extends Controller
      * Clear the application cache memory.
      *
      * @return array The request status.
-     *
-     * @AuthorizedAdminSetting(settings=OCA\UserSQL\Settings\Admin)
      */
+    #[CoreAttributes\AuthorizedAdminSetting(AdminSettings::class)]
+    #[CoreAttributes\FrontpageRoute(verb: 'POST', url: '/' . self::END_POINT . '/cache/clear')]
     public function clearCache()
     {
         $this->logger->debug(
@@ -362,9 +369,9 @@ class SettingsController extends Controller
      * Autocomplete for table select options.
      *
      * @return array The database table list.
-     *
-     * @AuthorizedAdminSetting(settings=OCA\UserSQL\Settings\Admin)
      */
+    #[CoreAttributes\AuthorizedAdminSetting(AdminSettings::class)]
+    #[CoreAttributes\FrontpageRoute(verb: 'POST', url: '/' . self::END_POINT . '/autocomplete/table')]
     public function tableAutocomplete()
     {
         $this->logger->debug(
@@ -393,9 +400,9 @@ class SettingsController extends Controller
      * Autocomplete for column select options - user table.
      *
      * @return array The database table's column list.
-     *
-     * @AuthorizedAdminSetting(settings=OCA\UserSQL\Settings\Admin)
      */
+    #[CoreAttributes\AuthorizedAdminSetting(AdminSettings::class)]
+    #[CoreAttributes\FrontpageRoute(verb: 'POST', url: '/' . self::END_POINT . '/autocomplete/table/user')]
     public function userTableAutocomplete()
     {
         $this->logger->debug(
@@ -440,9 +447,9 @@ class SettingsController extends Controller
      * Autocomplete for column select options - user_group table.
      *
      * @return array The database table's column list.
-     *
-     * @AuthorizedAdminSetting(settings=OCA\UserSQL\Settings\Admin)
      */
+    #[CoreAttributes\AuthorizedAdminSetting(AdminSettings::class)]
+    #[CoreAttributes\FrontpageRoute(verb: 'POST', url: '/' . self::END_POINT . '/autocomplete/table/user_group')]
     public function userGroupTableAutocomplete()
     {
         $this->logger->debug(
@@ -463,9 +470,9 @@ class SettingsController extends Controller
      * Autocomplete for column select options - group table.
      *
      * @return array The database table's column list.
-     *
-     * @AuthorizedAdminSetting(settings=OCA\UserSQL\Settings\Admin)
      */
+    #[CoreAttributes\AuthorizedAdminSetting(AdminSettings::class)]
+    #[CoreAttributes\FrontpageRoute(verb: 'POST', url: '/' . self::END_POINT . '/autocomplete/table/group')]
     public function groupTableAutocomplete()
     {
         $this->logger->debug(
@@ -486,10 +493,11 @@ class SettingsController extends Controller
      * Get parameters for a password algorithm.
      *
      * @return array Password algorithm parameters.
-     * @throws ReflectionException Whenever Opt class cannot be initiated.
      *
-     * @AuthorizedAdminSetting(settings=OCA\UserSQL\Settings\Admin)
+     * @throws ReflectionException Whenever Opt class cannot be initiated.
      */
+    #[CoreAttributes\AuthorizedAdminSetting(AdminSettings::class)]
+    #[CoreAttributes\FrontpageRoute(verb: 'POST', url: '/' . self::END_POINT . '/crypto/params')]
     public function cryptoParams()
     {
         $this->logger->debug(
