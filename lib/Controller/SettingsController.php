@@ -157,7 +157,7 @@ class SettingsController extends Controller
         }
 
         $connectionFactory = new ConnectionFactory(
-            \OC::$server->getSystemConfig()
+            \OC::$server->get(\OC\SystemConfig::class)
         );
 
         $parameters = [
