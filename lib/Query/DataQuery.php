@@ -143,7 +143,7 @@ class DataQuery
     private function connectToDatabase()
     {
         $connectionFactory = new ConnectionFactory(
-            \OC::$server->getSystemConfig()
+            \OC::$server->get(\OC\SystemConfig::class)
         );
 
         $parameters = array(

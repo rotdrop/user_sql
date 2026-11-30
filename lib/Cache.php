@@ -30,6 +30,7 @@ use OCA\UserSQL\Constant\Opt;
 use OCP\ICache;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
+use OCP\ICacheFactory;
 
 /**
  * Used to store key-value pairs in the cache memory.
@@ -53,7 +54,7 @@ class Cache
      */
     public function __construct($AppName, IConfig $config, LoggerInterface $logger)
     {
-        $factory = \OC::$server->getMemCacheFactory();
+        $factory = \OC::$server->get(ICacheFactory::class);
         $useCache = $config->getAppValue(
             $AppName, Opt::USE_CACHE, App::FALSE_VALUE
         );
